@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EUSynBioS Partnership Engine Dashboard</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #3b82f6;
+            --accent: #10b981;
+            --bg-light: #f3f4f6;
+            --bg-white: #ffffff;
+            --text-dark: #1f2937;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 280px;
+            background-color: var(--primary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 0;
+        }
+
+        .sidebar-header {
+            padding: 0 2rem 2rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-header h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-header p {
+            font-size: 0.85rem;
+            color: #93c5fd;
+            margin-top: 0.5rem;
+        }
+
+        .nav-item {
+            padding: 1rem 2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+
+        .nav-item.active {
+            background-color: var(--secondary);
+            border-left: 4px solid var(--accent);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2.5rem 3rem;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Typography & Utility */
+        h2 {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--bg-white);
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+
+        /* Specific Components */
+        .metric-card {
+            text-align: center;
+            border-top: 4px solid var(--secondary);
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 0.5rem 0;
+        }
+
+        .metric-label {
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+
+        .timeline-item {
+            border-left: 3px solid var(--secondary);
+            padding: 0 0 2rem 1.5rem;
+            position: relative;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -10px;
+            top: 0;
+            width: 17px;
+            height: 17px;
+            border-radius: 50%;
+            background: var(--bg-white);
+            border: 3px solid var(--secondary);
+        }
+
+        .timeline-date {
+            font-weight: 600;
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .pricing-tier {
+            border-top: 4px solid var(--primary);
+        }
+
+        .pricing-tier.featured {
+            border-top: 4px solid var(--accent);
+            transform: scale(1.02);
+        }
+
+        .price {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 1rem 0;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin-top: 1rem;
+        }
+
+        .feature-list li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+
+        .crm-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .crm-table th, .crm-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .crm-table th {
+            background-color: var(--bg-light);
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-prospect { background: #fee2e2; color: #991b1b; }
+        .status-qualified { background: #fef3c7; color: #92400e; }
+        .status-proposal { background: #dbeafe; color: #1e40af; }
+        .status-partner { background: #d1fae5; color: #065f46; }
+
+        .checklist-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .checklist-item input {
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1>EUSynBioS</h1>
+            <p>Partnership & Funding Engine</p>
+        </div>
+        <div class="nav-item active" onclick="switchPage('vision', this)">
+            <span>📊</span> Executive Vision
+        </div>
+        <div class="nav-item" onclick="switchPage('roadmap', this)">
+            <span>🗺️</span> 9-Month Roadmap
+        </div>
+        <div class="nav-item" onclick="switchPage('packages', this)">
+            <span>📦</span> Partner Packages
+        </div>
+        <div class="nav-item" onclick="switchPage('crm', this)">
+            <span>⚙️</span> Operations Engine
+        </div>
+        <div class="nav-item" onclick="switchPage('execution', this)">
+            <span>🚀</span> First 90 Days
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Page 1: Vision -->
+        <section id="vision" class="page active">
+            <h2>Executive Vision</h2>
+            <p class="subtitle">Transitioning from "we have packages" to a predictable, repeatable partnership pipeline.</p>
+
+            <div class="grid-3">
+                <div class="card metric-card">
+                    <div class="metric-label">Target Active Sponsors</div>
+                    <div class="metric-value">8 to 12</div>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">By end of Q4 2026</p>
+                </div>
+                <div class="card metric-card">
+                    <div class="metric-label">Annual Recurring Revenue</div>
+                    <div class="metric-value">€30k</div>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">Predictable funding base</p>
+                </div>
+                <div class="card metric-card">
+                    <div class="metric-label">Partner Renewal Rate</div>
+                    <div class="metric-value">80%</div>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">Driven by smooth admin & reporting</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 1rem; color: var(--primary);">The Strategic Shift</h3>
+                <p style="margin-bottom: 1rem; line-height: 1.6;">EUSynBioS has built incredible community assets, including the monthly seminars, SynbioBrewery, and the ecosystem map. However, ad-hoc fundraising is inefficient for volunteer teams.</p>
+                <p style="line-height: 1.6;">This strategy operationalises the process. We will build clear inventory, establish frictionless French association-compliant invoicing, and create a multi-programme sponsor experience that practically guarantees renewals.</p>
+            </div>
+        </section>
+
+        <!-- Page 2: Roadmap -->
+        <section id="roadmap" class="page">
+            <h2>The 9-Month Roadmap</h2>
+            <p class="subtitle">A phased approach to building the sponsorship engine (Q2 2026 to Q4 2026).</p>
+
+            <div class="card" style="padding: 2rem;">
+                <div class="timeline-item">
+                    <div class="timeline-date">Phase 1: Assessment & Foundation (Weeks 1 to 6)</div>
+                    <h3 style="margin-bottom: 0.5rem;">Audit & Tool Setup</h3>
+                    <p style="color: var(--text-muted);">Map the 12-month programme calendar. Establish CRM systems, design partner-ready offerings, and map internal governance for contract approvals.</p>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-date">Phase 2: Pilot Execution (Weeks 7 to 12)</div>
+                    <h3 style="margin-bottom: 0.5rem;">First Anchor Partners</h3>
+                    <p style="color: var(--text-muted);">Activate CRM and team lead workflows. Run warm-path outreach to close 1 to 2 pilot sponsors. Validate the invoicing and reporting workflow.</p>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-date">Phase 3: Pipeline Scaling (Weeks 13 to 26)</div>
+                    <h3 style="margin-bottom: 0.5rem;">Segment-Based Outreach</h3>
+                    <p style="color: var(--text-muted);">Systematic outreach to Synbio tools, Biotech SMEs, and VCs. Integrate sponsors across multiple programmes (Seminars + Festivals).</p>
+                </div>
+
+                <div class="timeline-item" style="border-left-color: transparent;">
+                    <div class="timeline-date">Phase 4: Optimisation & Sustainability (Weeks 27 to 36)</div>
+                    <h3 style="margin-bottom: 0.5rem;">Renewals & Handoff</h3>
+                    <p style="color: var(--text-muted);">Execute 90-day renewal protocols. Document the operational playbook to ensure the engine runs smoothly regardless of volunteer rotation.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Page 3: Packages -->
+        <section id="packages" class="page">
+            <h2>Partner Packages & Inventory</h2>
+            <p class="subtitle">Clearly defined, easy-to-buy assets aligned with the EUSynBioS calendar.</p>
+
+            <div class="grid-3">
+                <div class="card pricing-tier">
+                    <h3>Gene Partner</h3>
+                    <div class="price">€900 <span style="font-size: 1rem; color: var(--text-muted); font-weight: normal;">/ year</span></div>
+                    <p style="font-size: 0.9rem; color: var(--text-muted);">Lightweight visibility for early-stage startups.</p>
+                    <ul class="feature-list">
+                        <li>Logo on sponsorship page</li>
+                        <li>2 seminar sponsor features</li>
+                        <li>1 monthly newsletter callout</li>
+                        <li>Quarterly attendance insights</li>
+                    </ul>
+                </div>
+
+                <div class="card pricing-tier featured">
+                    <div style="background: var(--accent); color: white; padding: 0.2rem 0.5rem; font-size: 0.8rem; border-radius: 4px; display: inline-block; margin-bottom: 0.5rem;">Most Popular</div>
+                    <h3>Cell Partner</h3>
+                    <div class="price">€2,700 <span style="font-size: 1rem; color: var(--text-muted); font-weight: normal;">/ year</span></div>
+                    <p style="font-size: 0.9rem; color: var(--text-muted);">Consistent access to the European synbio talent pool.</p>
+                    <ul class="feature-list">
+                        <li>All Gene tier benefits</li>
+                        <li>6 seminar features throughout year</li>
+                        <li>Quarterly premium newsletter slot</li>
+                        <li>Detailed quarterly impact report</li>
+                        <li>1 annual speaking opportunity</li>
+                    </ul>
+                </div>
+
+                <div class="card pricing-tier">
+                    <h3>Evolution Partner</h3>
+                    <div class="price">€8,000 <span style="font-size: 1rem; color: var(--text-muted); font-weight: normal;">/ year</span></div>
+                    <p style="font-size: 0.9rem; color: var(--text-muted);">Deep integration for established ecosystem leaders.</p>
+                    <ul class="feature-list">
+                        <li>12-month seminar series sponsor</li>
+                        <li>Monthly video introduction slot</li>
+                        <li>EUSynBioMap premium profile</li>
+                        <li>Annual strategy briefing with Board</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Programme-Specific Opportunities</h3>
+                <p style="margin-top: 0.5rem; color: var(--text-muted);">Additional bespoke inventory targeted at specific ecosystem goals.</p>
+                <div class="grid-2" style="margin-top: 1rem; margin-bottom: 0;">
+                    <div style="padding: 1rem; background: var(--bg-light); border-radius: 8px;">
+                        <strong>SynbioBrewery Challenge Partner (€3k to €5k)</strong>
+                        <p style="font-size: 0.9rem; margin-top: 0.5rem;">Co-create an annual challenge (like Environmental Bioremediation), provide judges, and mentor finalist teams.</p>
+                    </div>
+                    <div style="padding: 1rem; background: var(--bg-light); border-radius: 8px;">
+                        <strong>Festival Partner (€2k to €3.5k)</strong>
+                        <p style="font-size: 0.9rem; margin-top: 0.5rem;">Targeted sponsorship for events like the Microbiome or Fashion Festival, including panel seats and direct attendee networking.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Page 4: Operations -->
+        <section id="crm" class="page">
+            <h2>CRM & Operations Engine</h2>
+            <p class="subtitle">A transparent, lightweight system to manage pipeline without overwhelming volunteers.</p>
+
+            <div class="card" style="margin-bottom: 2rem;">
+                <h3 style="margin-bottom: 1rem;">Active Pipeline Mockup</h3>
+                <div style="overflow-x: auto;">
+                    <table class="crm-table">
+                        <thead>
+                            <tr>
+                                <th>Company</th>
+                                <th>Segment</th>
+                                <th>Contact</th>
+                                <th>Target Programme</th>
+                                <th>Status</th>
+                                <th>Expected Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Argento Labs</td>
+                                <td>Biotech SME</td>
+                                <td>Technical Director</td>
+                                <td>SynbioBrewery</td>
+                                <td><span class="status-badge status-partner">Active Partner</span></td>
+                                <td>€3,000</td>
+                            </tr>
+                            <tr>
+                                <td>Acme BioCAD</td>
+                                <td>Synbio Tools</td>
+                                <td>Head of Marketing</td>
+                                <td>Cell Tier (Annual)</td>
+                                <td><span class="status-badge status-proposal">Proposal Sent</span></td>
+                                <td>€2,700</td>
+                            </tr>
+                            <tr>
+                                <td>ValleyDAO Associates</td>
+                                <td>VC / Impact</td>
+                                <td>Managing Partner</td>
+                                <td>Festival Partner</td>
+                                <td><span class="status-badge status-qualified">Qualified</span></td>
+                                <td>€2,000</td>
+                            </tr>
+                            <tr>
+                                <td>EuroBio Automation</td>
+                                <td>Platform</td>
+                                <td>CEO</td>
+                                <td>Gene Tier</td>
+                                <td><span class="status-badge status-prospect">Prospect</span></td>
+                                <td>€900</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h3 style="margin-bottom: 1rem;">Governance & Admin</h3>
+                    <ul style="list-style-position: inside; color: var(--text-dark); line-height: 1.8;">
+                        <li><strong>Invoicing:</strong> Utilise Wave for French law 1901 compliance.</li>
+                        <li><strong>Approvals:</strong> Tiers pre-approved; custom packages escalate to Steering Committee.</li>
+                        <li><strong>Reporting:</strong> Standard 1-page quarterly impact report to ensure renewals.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3 style="margin-bottom: 1rem;">Target Segments</h3>
+                    <ul style="list-style-position: inside; color: var(--text-dark); line-height: 1.8;">
+                        <li>Synbio Tools & Platforms (BioCAD, Lab Auto)</li>
+                        <li>Biotech SMEs & Contract Research</li>
+                        <li>Biofoundries & Accelerators</li>
+                        <li>Venture Capital & Corporate Innovation Arms</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Page 5: First 90 Days -->
+        <section id="execution" class="page">
+            <h2>First 90 Days Execution</h2>
+            <p class="subtitle">Actionable milestones to validate the system and secure pilot revenue.</p>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h3 style="margin-bottom: 1rem; color: var(--primary);">Weeks 1 to 4: Foundation</h3>
+                    <div class="checklist-item">
+                        <input type="checkbox" checked disabled>
+                        <div>
+                            <strong>Audit Internal Assets</strong>
+                            <p style="font-size: 0.85rem; color: var(--text-muted);">Map 12-month calendar for seminars, festivals, and newsletters.</p>
+                        </div>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" checked disabled>
+                        <div>
+                            <strong>Clarify Decision Rights</strong>
+                            <p style="font-size: 0.85rem; color: var(--text-muted);">Interview Board to map invoicing workflows and legal contract rules.</p>
+                        </div>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" disabled>
+                        <div>
+                            <strong>Finalise Sponsorship Menu</strong>
+                            <p style="font-size: 0.85rem; color: var(--text-muted);">Build 1-page PDF menu and simple sponsor agreement template.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 style="margin-bottom: 1rem; color: var(--primary);">Weeks 5 to 12: Pilot Launch</h3>
+                    <div class="checklist-item">
+                        <input type="checkbox" disabled>
+                        <div>
+                            <strong>Build Target List</strong>
+                            <p style="font-size: 0.85rem; color: var(--text-muted);">Identify 60 qualified prospects using EUSynBioMap and SYNBEE networks.</p>
+                        </div>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" disabled>
+                        <div>
+                            <strong>Warm Path Outreach</strong>
+                            <p style="font-size: 0.85rem; color: var(--text-muted);">Execute alpha campaign targeting past speakers and known community members.</p>
+                        </div>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" disabled>
+                        <div>
+                            <strong>Close Anchor Partner</strong>
+                            <p style="font-size: 0.85rem; color: var(--text-muted);">Secure 1 to 2 pilot sponsors, issue first invoices, and deliver onboarding toolkit.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Interactive Script -->
+    <script>
+        function switchPage(pageId, element) {
+            // Remove active class from all nav items
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            // Add active class to clicked item
+            element.classList.add('active');
+
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            // Show selected page
+            document.getElementById(pageId).classList.add('active');
+        }
+    </script>
+</body>
+</html>
